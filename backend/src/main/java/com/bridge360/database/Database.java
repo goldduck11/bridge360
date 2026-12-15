@@ -5,6 +5,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public final class Database implements AutoCloseable {
@@ -25,6 +26,10 @@ public final class Database implements AutoCloseable {
     }
 
     public Database(String url, String user, String password) {
+        this(url, user, password, Map.of());
+    }
+
+    public Database(String url, String user, String password, Map<String, Object> overrides) {
         var config = new HikariConfig();
         config.setJdbcUrl(url);
         config.setUsername(user);
@@ -34,8 +39,10 @@ public final class Database implements AutoCloseable {
         config.setConnectionTimeout(5_000);
         pool = new HikariDataSource(config);
         try {
-            entityManagerFactory = Persistence.createEntityManagerFactory(
-                    "bridge360", Map.of("jakarta.persistence.nonJtaDataSource", pool));
+            Map<String, Object> properties = new HashMap<>();
+            properties.put("jakarta.persistence.nonJtaDataSource", pool);
+            properties.putAll(overrides);
+            entityManagerFactory = Persistence.createEntityManagerFactory("bridge360", properties);
         } catch (RuntimeException e) {
             pool.close();
             throw e;
