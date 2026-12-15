@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    container_name: bridge360-db
+    environment:
+      POSTGRES_DB: bridge360
+      POSTGRES_USER: bridge360
+      POSTGRES_PASSWORD: bridge360
+    ports:
+      - "5432:5432"
+    volumes:
+      - bridge360-pgdata:/var/lib/postgresql/data
+
+volumes:
+  bridge360-pgdata:
