@@ -19,7 +19,7 @@ public class Candidate {
     @Column(name = "full_name", nullable = false)
     private String fullName;
 
-    @Column(nullable = false)
+    @Column
     private String email;
 
     @Column(nullable = false)
@@ -35,6 +35,16 @@ public class Candidate {
 
     public Candidate(String fullName, String email, String specialization, int experienceYears,
                      BigDecimal expectedSalary) {
+        this.fullName = fullName;
+        this.email = email;
+        this.specialization = specialization;
+        this.experienceYears = experienceYears;
+        this.expectedSalary = expectedSalary;
+    }
+
+    public Candidate(Long id, String fullName, String email, String specialization, int experienceYears,
+                     BigDecimal expectedSalary) {
+        this.id = id;
         this.fullName = fullName;
         this.email = email;
         this.specialization = specialization;
