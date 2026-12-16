@@ -5,6 +5,9 @@
         <class>com.bridge360.company.model.Company</class>
         <class>com.bridge360.candidate.model.Candidate</class>
         <class>com.bridge360.vacancy.model.Vacancy</class>
+        <class>com.bridge360.application.model.Application</class>
+        <class>com.bridge360.application.model.ApplicationHistory</class>
+        <class>com.bridge360.relocation.model.RelocationItem</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="hibernate.hbm2ddl.auto" value="validate"/>
