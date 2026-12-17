@@ -1,13 +1,24 @@
 package com.bridge360;
 
+import com.bridge360.candidate.module.CandidateModule;
 import com.bridge360.database.Database;
-import com.bridge360.vacancy.controller.VacancyServlet;
-import com.bridge360.vacancy.repository.VacancyRepository;
+import com.bridge360.module.Module;
+import com.bridge360.server.ApiServlet;
+import com.bridge360.server.AppContext;
+import com.bridge360.server.Router;
+import com.bridge360.vacancy.module.VacancyModule;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.startup.Tomcat;
 
+import java.util.List;
+
 public class Main {
+    private static final List<Module> MODULES = List.of(
+            new VacancyModule(),
+            new CandidateModule()
+    );
+
     public static void main(String[] args) throws LifecycleException {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         Database database = Database.fromEnvironment();
@@ -26,7 +37,7 @@ public class Main {
                 System.err.println("Ошибка остановки Tomcat: " + e.getMessage());
             }
         }, "bridge360-shutdown"));
-        System.out.println("Bridge360: http://127.0.0.1:" + tomcat.getConnector().getLocalPort() + "/api/v1/vacancies");
+        System.out.println("Bridge360: http://127.0.0.1:" + tomcat.getConnector().getLocalPort());
         tomcat.getServer().await();
     }
 
@@ -37,9 +48,21 @@ public class Main {
         tomcat.getConnector().setProperty("address", "127.0.0.1");
 
         Context context = tomcat.addContext("", null);
-        var vacancies = new VacancyRepository(database.entityManagerFactory());
-        Tomcat.addServlet(context, "vacancies", new VacancyServlet(vacancies));
-        context.addServletMappingDecoded("/api/v1/vacancies", "vacancies");
+
+        // Health endpoint
+        com.bridge360.server.HealthServlet healthServlet = new com.bridge360.server.HealthServlet();
+        Tomcat.addServlet(context, "health", healthServlet);
+        context.addServletMappingDecoded("/health", "health");
+
+        // API router with modules
+        Router router = new Router();
+        AppContext appContext = new AppContext(database.entityManagerFactory());
+        for (Module module : MODULES) {
+            module.register(router, appContext);
+        }
+        ApiServlet apiServlet = new ApiServlet(router);
+        Tomcat.addServlet(context, "api", apiServlet);
+        context.addServletMappingDecoded("/api/v1/*", "api");
 
         tomcat.start();
         return tomcat;
