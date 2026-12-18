@@ -1,5 +1,6 @@
 package com.bridge360;
 
+import com.bridge360.application.module.ApplicationModule;
 import com.bridge360.candidate.module.CandidateModule;
 import com.bridge360.database.Database;
 import com.bridge360.module.Module;
@@ -18,7 +19,8 @@ public class Main {
     private static final List<Module> MODULES = List.of(
             new VacancyModule(),
             new CandidateModule(),
-            new MatchingModule()
+            new MatchingModule(),
+            new ApplicationModule()
     );
 
     public static void main(String[] args) throws LifecycleException {
