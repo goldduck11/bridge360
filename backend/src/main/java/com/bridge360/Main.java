@@ -10,13 +10,15 @@ import com.bridge360.vacancy.module.VacancyModule;
 import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.startup.Tomcat;
+import com.bridge360.module.MatchingModule;
 
 import java.util.List;
 
 public class Main {
     private static final List<Module> MODULES = List.of(
             new VacancyModule(),
-            new CandidateModule()
+            new CandidateModule(),
+            new MatchingModule()
     );
 
     public static void main(String[] args) throws LifecycleException {
@@ -41,7 +43,7 @@ public class Main {
         tomcat.getServer().await();
     }
 
-    static Tomcat startServer(int port, Database database) throws LifecycleException {
+    public static Tomcat startServer(int port, Database database) throws LifecycleException {
         Tomcat tomcat = new Tomcat();
         tomcat.setBaseDir(".tomcat");
         tomcat.setPort(port);
