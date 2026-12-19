@@ -41,7 +41,13 @@ public final class Request {
 
     public <T> T body(Class<T> type) {
         try {
-            return Json.MAPPER.readValue(body, type);
+            T value = Json.MAPPER.readValue(body, type);
+            if (value == null) {
+                throw new com.bridge360.common.error.BadRequestException("INVALID_JSON", "JSON body must not be null");
+            }
+            return value;
+        } catch (com.bridge360.common.error.BadRequestException exception) {
+            throw exception;
         } catch (Exception exception) {
             throw new com.bridge360.common.error.BadRequestException("INVALID_JSON", "Invalid JSON body");
         }

@@ -14,13 +14,6 @@ public class CandidateRepository {
         this.factory = factory;
     }
 
-    public Candidate save(Candidate candidate) {
-        return factory.callInTransaction(em -> {
-            em.persist(candidate);
-            return candidate;
-        });
-    }
-
     public Candidate save(EntityManager em, Candidate candidate) {
         em.persist(candidate);
         return candidate;

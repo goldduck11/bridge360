@@ -34,10 +34,6 @@ public class RelocationRepository {
                         .getResultList());
     }
 
-    public Optional<RelocationItem> findById(long id) {
-        return factory.callInTransaction(em -> findById(em, id));
-    }
-
     public Optional<RelocationItem> findById(EntityManager em, long id) {
         return Optional.ofNullable(em.find(RelocationItem.class, id));
     }

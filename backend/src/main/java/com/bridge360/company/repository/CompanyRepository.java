@@ -23,14 +23,6 @@ public class CompanyRepository {
         return factory.callInTransaction(em -> Optional.ofNullable(em.find(Company.class, id)));
     }
 
-    public Optional<Company> findByName(String name) {
-        return factory.callInTransaction(em ->
-                em.createQuery("select c from Company c where c.name = :name", Company.class)
-                        .setParameter("name", name)
-                        .getResultStream()
-                        .findFirst());
-    }
-
     public boolean existsById(long id) {
         return findById(id).isPresent();
     }
