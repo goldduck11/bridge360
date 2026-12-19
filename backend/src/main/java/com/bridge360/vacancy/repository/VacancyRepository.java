@@ -35,10 +35,6 @@ public class VacancyRepository {
         return Optional.ofNullable(em.find(Vacancy.class, id));
     }
 
-    public Vacancy save(Vacancy vacancy) {
-        return factory.callInTransaction(em -> save(em, vacancy));
-    }
-
     public Vacancy save(EntityManager em, Vacancy vacancy) {
         em.persist(vacancy);
         return vacancy;

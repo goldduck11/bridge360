@@ -2,82 +2,52 @@ package com.bridge360.application.dto;
 
 import com.bridge360.application.model.Application;
 import com.bridge360.application.model.ApplicationHistory;
-import com.bridge360.application.model.ApplicationStatus;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.math.BigDecimal;
 
 public final class ApplicationDtos {
     private ApplicationDtos() {}
 
-    public record ProposeApplicationRequest(
-            long vacancyId,
-            long candidateId) {
+    public record CreateApplicationRequest(Long vacancyId, Long candidateId) {
     }
 
-    public record StatusTransitionRequest(
-            String toStatus,
-            String role,
-            String reason) {
+    public record RejectRequest(String reason) {
     }
 
-    public record ApplicationResponse(
-            long id,
-            long vacancyId,
-            long candidateId,
-            String status,
-            LocalDateTime createdAt,
-            LocalDateTime updatedAt) {
-
+    public record ApplicationResponse(long id, long vacancyId, long candidateId, String status) {
         public static ApplicationResponse from(Application application) {
             return new ApplicationResponse(
                     application.getId(),
                     application.getVacancyId(),
                     application.getCandidateId(),
-                    application.getStatus().apiValue(),
-                    application.getCreatedAt(),
-                    application.getUpdatedAt());
+                    application.getStatus().apiValue());
         }
     }
 
-    public record HistoryEntry(
-            long id,
+    public record ApplicationListItem(
             long applicationId,
+            long candidateId,
+            String candidateName,
+            String specialization,
+            int experienceYears,
+            BigDecimal salaryExpectation,
+            String status) {
+    }
+
+    public record HistoryResponse(
             String fromStatus,
             String toStatus,
             String role,
             String reason,
-            LocalDateTime createdAt) {
+            String createdAt) {
 
-        public static HistoryEntry from(ApplicationHistory history) {
-            return new HistoryEntry(
-                    history.getId(),
-                    history.getApplicationId(),
-                    history.getFromStatus() != null ? history.getFromStatus().apiValue() : null,
+        public static HistoryResponse from(ApplicationHistory history) {
+            return new HistoryResponse(
+                    history.getFromStatus() == null ? null : history.getFromStatus().apiValue(),
                     history.getToStatus().apiValue(),
                     history.getRole(),
                     history.getReason(),
-                    history.getCreatedAt());
+                    history.getCreatedAt().toString());
         }
-    }
-
-    public record HistoryResponse(
-            long applicationId,
-            String currentStatus,
-            List<HistoryEntry> entries) {
-
-        public static HistoryResponse from(long applicationId, ApplicationStatus currentStatus,
-                                           List<ApplicationHistory> histories) {
-            List<HistoryEntry> entries = histories.stream()
-                    .map(HistoryEntry::from)
-                    .toList();
-            return new HistoryResponse(applicationId, currentStatus.apiValue(), entries);
-        }
-    }
-
-    public record VacancyApplicationList(
-            long vacancyId,
-            String vacancyTitle,
-            List<ApplicationResponse> applications) {
     }
 }

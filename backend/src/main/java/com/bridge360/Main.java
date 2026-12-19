@@ -1,6 +1,6 @@
 package com.bridge360;
 
-import com.bridge360.application.module.ApplicationModule;
+import com.bridge360.module.ApplicationModule;
 import com.bridge360.candidate.module.CandidateModule;
 import com.bridge360.database.Database;
 import com.bridge360.module.Module;
@@ -12,6 +12,8 @@ import org.apache.catalina.Context;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.startup.Tomcat;
 import com.bridge360.module.MatchingModule;
+import com.bridge360.module.RelocationModule;
+import com.bridge360.module.AnalyticsModule;
 
 import java.util.List;
 
@@ -20,7 +22,9 @@ public class Main {
             new VacancyModule(),
             new CandidateModule(),
             new MatchingModule(),
-            new ApplicationModule()
+            new ApplicationModule(),
+            new RelocationModule(),
+            new AnalyticsModule()
     );
 
     public static void main(String[] args) throws LifecycleException {

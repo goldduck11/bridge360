@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS candidates (
     email VARCHAR(255),
     specialization VARCHAR(255) NOT NULL,
     experience_years INTEGER NOT NULL CHECK (experience_years >= 0),
-    expected_salary NUMERIC(14, 2) NOT NULL CHECK (expected_salary >= 0)
+    expected_salary NUMERIC(14, 2) NOT NULL CHECK (expected_salary > 0)
 );
 
 CREATE TABLE IF NOT EXISTS vacancies (
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS vacancies (
     title VARCHAR(255) NOT NULL,
     specialization VARCHAR(255) NOT NULL,
     required_experience INTEGER NOT NULL CHECK (required_experience >= 0),
-    salary_min NUMERIC(14, 2) NOT NULL CHECK (salary_min >= 0),
+    salary_min NUMERIC(14, 2) NOT NULL CHECK (salary_min > 0),
     salary_max NUMERIC(14, 2) NOT NULL CHECK (salary_max >= salary_min),
     status VARCHAR(16) NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'CLOSED'))
 );

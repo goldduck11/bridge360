@@ -43,7 +43,5 @@ public class RelocationItem {
     public Long getId() { return id; }
     public long getApplicationId() { return applicationId; }
     public String getItemName() { return itemName; }
-    public boolean isCompleted() { return completed; }
-    public LocalDateTime getCompletedAt() { return completedAt; }
-}
+    public boolean isCompleted() { return completed; }}
 
