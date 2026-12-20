@@ -18,6 +18,7 @@ import com.bridge360.module.AnalyticsModule;
 import java.util.List;
 
 public class Main {
+    private static final String BIND_ADDRESS = System.getenv().getOrDefault("BIND_ADDRESS", "127.0.0.1");
     private static final List<Module> MODULES = List.of(
             new VacancyModule(),
             new CandidateModule(),
@@ -45,7 +46,7 @@ public class Main {
                 System.err.println("Ошибка остановки Tomcat: " + e.getMessage());
             }
         }, "bridge360-shutdown"));
-        System.out.println("Bridge360: http://127.0.0.1:" + tomcat.getConnector().getLocalPort());
+        System.out.println("Bridge360: http://" + BIND_ADDRESS + ":" + tomcat.getConnector().getLocalPort());
         tomcat.getServer().await();
     }
 
@@ -53,7 +54,7 @@ public class Main {
         Tomcat tomcat = new Tomcat();
         tomcat.setBaseDir(".tomcat");
         tomcat.setPort(port);
-        tomcat.getConnector().setProperty("address", "127.0.0.1");
+        tomcat.getConnector().setProperty("address", BIND_ADDRESS);
 
         Context context = tomcat.addContext("", null);
 

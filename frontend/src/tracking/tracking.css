@@ -1,0 +1,74 @@
+.tracking-section {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.tracking-header,
+.tracking-header h3,
+.tracking-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tracking-header { justify-content: space-between; margin-bottom: 9px; }
+.tracking-header h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.tracking-count { color: var(--sub); font-variant-numeric: tabular-nums; }
+.tracking-item { gap: 10px; min-height: 37px; cursor: pointer; }
+.tracking-item input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.tracking-item input:disabled { cursor: progress; }
+.tracking-item input:checked + span { color: var(--green); }
+.tracking-section p { color: var(--sub); margin: 5px 0; }
+.tracking-history { list-style: none; margin: 0; padding: 6px 0 0 5px; }
+.tracking-history li {
+  position: relative;
+  padding: 0 0 16px 16px;
+  border-left: 1px solid #d0daea;
+}
+.tracking-history li::before {
+  content: '';
+  position: absolute;
+  left: -4.5px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  background: #92aada;
+  border-radius: 50%;
+}
+.tracking-history li:last-child { padding-bottom: 0; border-color: transparent; }
+.tracking-history li:last-child::before { background: var(--blue); }
+.tracking-reason { white-space: pre-wrap; }
+.tracking-history time,
+.tracking-history li > span:last-child {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.tracking-error { color: #a53430; }
+.tracking-error button {
+  display: block;
+  min-height: 38px;
+  color: var(--blue);
+  background: none;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tracking-error button:hover { text-decoration: underline; }
+.tracking-section :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 690px) {
+  .tracking-item, .tracking-error button { min-height: 44px; }
+}
