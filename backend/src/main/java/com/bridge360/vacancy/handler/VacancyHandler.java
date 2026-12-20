@@ -20,6 +20,10 @@ public class VacancyHandler {
         return Response.json(200, responses);
     }
 
+    public Response specializations(Request request) {
+        return Response.json(200, vacancyService.specializations(request.context()));
+    }
+
     public Response get(Request request) {
         RequestContext context = request.context();
         long id = Validator.parseId(request.pathParam("id"), "id");

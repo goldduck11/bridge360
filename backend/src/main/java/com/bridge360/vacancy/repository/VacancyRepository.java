@@ -20,6 +20,21 @@ public class VacancyRepository {
                         .getResultList());
     }
 
+    public List<String> findOpenSpecializations() {
+        return factory.callInTransaction(em ->
+                em.createQuery("""
+                        select trim(v.specialization) from Vacancy v
+                        where v.id in (
+                            select min(o.id) from Vacancy o
+                            where o.status = :status and trim(o.specialization) <> ''
+                            group by lower(trim(o.specialization))
+                        )
+                        order by lower(trim(v.specialization))
+                        """, String.class)
+                        .setParameter("status", Vacancy.Status.OPEN)
+                        .getResultList());
+    }
+
     public List<Vacancy> findByCompanyId(long companyId) {
         return factory.callInTransaction(em ->
                 em.createQuery("select v from Vacancy v where v.companyId = :companyId order by v.id", Vacancy.class)

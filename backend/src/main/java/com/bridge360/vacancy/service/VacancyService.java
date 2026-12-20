@@ -71,6 +71,11 @@ public class VacancyService {
         return vacancies.findAll().stream().map(VacancyResponse::from).toList();
     }
 
+    public List<String> specializations(RequestContext context) {
+        AccessGuard.requireRecruiter(context);
+        return vacancies.findOpenSpecializations();
+    }
+
     public VacancyResponse get(RequestContext context, long id) {
         Vacancy vacancy = vacancies.findById(id)
                 .orElseThrow(() -> new NotFoundException("VACANCY_NOT_FOUND", "Vacancy not found"));

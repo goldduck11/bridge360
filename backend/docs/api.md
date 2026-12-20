@@ -29,6 +29,7 @@
 | GET | /health | публичный | Проверка живости |
 | POST | /api/v1/vacancies | COMPANY | Создать вакансию |
 | GET | /api/v1/vacancies | COMPANY, RECRUITER | Список доступных вакансий |
+| GET | /api/v1/vacancies/specializations | RECRUITER | Специализации открытых вакансий для формы создания кандидата |
 | GET | /api/v1/vacancies/{id} | COMPANY, RECRUITER | Карточка вакансии |
 | POST | /api/v1/vacancies/{id}/close | RECRUITER | Закрыть вакансию |
 | POST | /api/v1/candidates | RECRUITER | Создать кандидата |
@@ -79,6 +80,20 @@ curl -s -H "X-Role: COMPANY" -H "X-Company-Id: 1" http://127.0.0.1:8080/api/v1/v
 ~~~
 
 Компания 1 видит только свою вакансию V1.
+
+#### Специализации для создания кандидата
+
+~~~bash
+curl -s -H "X-Role: RECRUITER" http://127.0.0.1:8080/api/v1/vacancies/specializations
+~~~
+
+~~~json
+["Java", "QA"]
+~~~
+
+В список попадают специализации открытых вакансий всех компаний в алфавитном порядке. Регистр и пробелы по краям при сравнении игнорируются. Если открытых вакансий нет, ответ будет `[]`. Для роли `COMPANY` запрос вернёт 403.
+
+Выбранную строку передайте в поле `specialization` при `POST /api/v1/candidates`.
 
 ### 3. Подбор по V1
 

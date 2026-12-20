@@ -18,6 +18,7 @@ public class VacancyModule implements com.bridge360.module.Module {
         var handler = new VacancyHandler(service);
 
         router.add("GET", "/api/v1/vacancies", handler::list);
+        router.add("GET", "/api/v1/vacancies/specializations", handler::specializations);
         router.add("GET", "/api/v1/vacancies/{id}", handler::get);
         router.add("POST", "/api/v1/vacancies", handler::create);
         router.add("POST", "/api/v1/vacancies/{id}/close", handler::close);
