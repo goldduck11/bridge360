@@ -54,6 +54,7 @@ export function api(company: number) {
   const get = <T>(path: string, signal?: AbortSignal) => json<T>(path, 'GET', undefined, signal);
   return {
     vacancies: (s?: AbortSignal) => get<Vacancy[]>('vacancies', s),
+    specializations: (s?: AbortSignal) => get<string[]>('vacancies/specializations', s),
     createVacancy: (body: NewVacancy) => json<Vacancy>('vacancies', 'POST', body),
     close: (id: number) => json<Vacancy>(`vacancies/${id}/close`, 'POST'),
     candidate: (id: number, s?: AbortSignal) => get<Candidate>(`candidates/${id}`, s),

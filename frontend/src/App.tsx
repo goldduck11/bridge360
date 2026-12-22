@@ -39,6 +39,11 @@ function Cabinet({company}: {company:number}) {
   const suffix = company ? `?company=${company}` : '';
   const isStats = pathname === '/analytics';
   const list = useQuery({queryKey:[company,'vacancies'], queryFn:({signal}) => api(company).vacancies(signal)});
+  const specializations = useQuery({
+    queryKey: [company, 'specializations'],
+    queryFn: ({signal}) => api(company).specializations(signal),
+    enabled: creating && !company,
+  });
   const vacancies = list.data ?? [];
   const vacancy = vacancies.find(v => v.id === id);
   const firstOpen = vacancies.find(v => v.status === 'open');
@@ -122,6 +127,7 @@ function Cabinet({company}: {company:number}) {
     {creating && <Modal title={title} busy={saving} onClose={() => setCreating(false)}>
       {company ? <VacancyForm onCancel={() => setCreating(false)} onSave={create}/> :
         <CandidateForm specialization={vacancy?.status === 'open' ? vacancy.specialization : undefined}
+          options={specializations.data} unavailable={specializations.isError}
           onCancel={() => setCreating(false)} onSave={create}/>}
     </Modal>}
     <div className="toast" role="status">{message}</div>

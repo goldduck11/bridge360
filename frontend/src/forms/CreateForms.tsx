@@ -1,8 +1,9 @@
 import { useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react';
-import { useForm, type FieldValues, type UseFormHandleSubmit } from 'react-hook-form';
+import { Controller, useForm, type FieldValues, type UseFormHandleSubmit } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { NewCandidate, NewVacancy } from '../model';
 import { candidateSchema, vacancySchema } from './validation';
+import { SpecializationField } from './SpecializationField';
 import './forms.css';
 
 type FormProps<T> = {
@@ -79,10 +80,14 @@ function FormFrame<Fields extends FieldValues, Values>({
   );
 }
 
-type CandidateFormProps = FormProps<NewCandidate> & { specialization?: string };
+type CandidateFormProps = FormProps<NewCandidate> & {
+  specialization?: string;
+  options?: string[];
+  unavailable?: boolean;
+};
 
-export function CandidateForm({ specialization = '', onSave, onCancel }: CandidateFormProps) {
-  const { register, handleSubmit, formState: { errors } } = useForm({
+export function CandidateForm({ specialization = '', options, unavailable, onSave, onCancel }: CandidateFormProps) {
+  const { register, control, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(candidateSchema),
     defaultValues: { specialization },
   });
@@ -93,8 +98,9 @@ export function CandidateForm({ specialization = '', onSave, onCancel }: Candida
         autoComplete="off" placeholder="Анна Миронова" />
       <Field label="Электронная почта" {...register('email')} error={errors.email?.message}
         type="email" autoComplete="off" placeholder="anna@example.org" required={false} />
-      <Field label="Специализация" {...register('specialization')} error={errors.specialization?.message}
-        placeholder="Например, Java" />
+      <Controller name="specialization" control={control} render={({ field, fieldState }) => (
+        <SpecializationField {...field} options={options} unavailable={unavailable} error={fieldState.error?.message} />
+      )} />
       <div className="b360-form__pair">
         <Field label="Опыт, лет" {...register('experienceYears')} error={errors.experienceYears?.message}
           inputMode="numeric" placeholder="0" />

@@ -16,10 +16,14 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-function open(path: string, closed = false) {
+const specializationsPath = '/api/v1/vacancies/specializations';
+
+function open(path: string, closed = false, specializations = () => Response.json(['Java','QA'])) {
   let sent = path.includes('company=1');
   const fetcher = vi.fn(async (url: string, _init: RequestInit) => {
     if (url.endsWith('/vacancies')) return Response.json([{...vacancy, status:closed ? 'closed':'open'}]);
+    if (url === specializationsPath) return specializations();
+    if (url === '/api/v1/candidates') return Response.json({id:1}, {status:201});
     if (url.endsWith('/vacancies/1/matches')) return Response.json([match]);
     if (url.endsWith('/vacancies/1/applications')) return Response.json(sent ? [application] : []);
     if (url.endsWith('/candidates/1')) return Response.json({...match,id:1,email:null});
@@ -33,6 +37,75 @@ function open(path: string, closed = false) {
   render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
   return fetcher;
 }
+
+it('рекрутер может заменить специализацию вакансии значением из API и сохранить кандидата', async () => {
+  const fetcher = open('/vacancies/1');
+  await screen.findByRole('button', {name:'Предложить компании'});
+  expect(fetcher.mock.calls.some(([url]) => url === specializationsPath)).toBe(false);
+  fireEvent.click(screen.getByRole('button', {name:'Добавить кандидата'}));
+  const input = screen.getByLabelText('Специализация') as HTMLInputElement;
+  expect(input.value).toBe('Java');
+  fireEvent.focus(input);
+  fireEvent.click(await screen.findByRole('option', {name:'QA'}));
+  const calls = fetcher.mock.calls.filter(([url]) => url === specializationsPath);
+  expect(calls).toHaveLength(1);
+  expect(calls[0][1]).toMatchObject({method:'GET', headers:{'X-Role':'RECRUITER'}});
+  expect(input.value).toBe('QA');
+  fireEvent.change(screen.getByLabelText('Имя и фамилия'), {target:{value:'Анна'}});
+  fireEvent.change(screen.getByLabelText('Опыт, лет'), {target:{value:'2'}});
+  fireEvent.change(screen.getByLabelText('Ожидаемая зарплата'), {target:{value:'120000'}});
+  fireEvent.submit(screen.getByRole('form'));
+  await screen.findByText('Кандидат добавлен в базу');
+  const post = fetcher.mock.calls.find(([url]) => url === '/api/v1/candidates')!;
+  expect(JSON.parse(String(post[1].body))).toMatchObject({specialization:'QA'});
+});
+
+it('фильтрует варианты при вводе и позволяет выбрать специализацию с клавиатуры', async () => {
+  open('/vacancies');
+  fireEvent.click(screen.getByRole('button', {name:'Добавить кандидата'}));
+  const input = screen.getByLabelText('Специализация') as HTMLInputElement;
+  fireEvent.change(input, {target:{value:'q'}});
+  await screen.findByRole('option', {name:'QA'});
+  expect(screen.queryByRole('option', {name:'Java'})).toBeNull();
+  fireEvent.keyDown(input, {key:'ArrowDown'});
+  fireEvent.keyDown(input, {key:'Enter'});
+  expect(input.value).toBe('QA');
+  expect(input.getAttribute('aria-expanded')).toBe('false');
+});
+
+it('раскрывает весь список по кнопке, Escape оставляет свой вариант и форму открытыми', async () => {
+  open('/vacancies');
+  fireEvent.click(screen.getByRole('button', {name:'Добавить кандидата'}));
+  const input = screen.getByLabelText('Специализация') as HTMLInputElement;
+  fireEvent.change(input, {target:{value:'Rust'}});
+  fireEvent.click(await screen.findByRole('button', {name:'Показать специализации'}));
+  expect(screen.getByRole('option', {name:'Java'})).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', {name:'Скрыть специализации'}));
+  expect(screen.queryByRole('listbox')).toBeNull();
+  fireEvent.keyDown(input, {key:'ArrowDown'});
+  expect(screen.getByRole('listbox')).toBeTruthy();
+  expect(fireEvent.keyDown(input, {key:'Escape'})).toBe(false);
+  expect(screen.queryByRole('listbox')).toBeNull();
+  expect(input.value).toBe('Rust');
+  expect(screen.getByRole('dialog')).toBeTruthy();
+});
+
+it.each([200, 503])('при ответе %s без вариантов остаётся ручной ввод', async status => {
+  open('/vacancies', false, () => Response.json([], {status}));
+  fireEvent.click(screen.getByRole('button', {name:'Добавить кандидата'}));
+  const input = screen.getByLabelText('Специализация') as HTMLInputElement;
+  fireEvent.change(input, {target:{value:'Rust'}});
+  await screen.findByText(/введите специализацию вручную/i);
+  expect(input.value).toBe('Rust');
+  expect(screen.queryByRole('listbox')).toBeNull();
+});
+
+it('при создании вакансии компания не запрашивает список для рекрутера', async () => {
+  const fetcher = open('/vacancies?company=1');
+  fireEvent.click(screen.getByRole('button', {name:'Создать вакансию'}));
+  await screen.findByLabelText('Название вакансии');
+  expect(fetcher.mock.calls.some(([url]) => url === specializationsPath)).toBe(false);
+});
 
 it('компания работает только с предложенными ей кандидатами', async () => {
   const fetcher = open('/vacancies/1?company=1');
